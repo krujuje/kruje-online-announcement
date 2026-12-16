@@ -1,0 +1,1139 @@
+<!DOCTYPE html>
+<html lang="th" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>KruJe Time Alarm | Online Announcement</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://cdn.jsdelivr.net/npm/daisyui@4.12.10/dist/full.min.css" rel="stylesheet" type="text/css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+    body {
+      font-family: 'Prompt', -apple-system, BlinkMacSystemFont, sans-serif;
+      touch-action: manipulation;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    .pulse-ring {
+      animation: pulse 1.6s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.5; transform: scale(1.1); }
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #0284c7;
+      cursor: pointer;
+    }
+  </style>
+
+  <meta name="theme-color" content="#0d3b2a">
+  <style id="kruje-brand-theme">
+    :root { color-scheme: light; --k-green:#0d3b2a; --k-green2:#176344; --k-leaf:#2f8b58; --k-gold:#e8b83f; --k-cream:#fff9e8; }
+    body { background: radial-gradient(ellipse at top, #f7fbe9 0%, #edf5e9 48%, #e5efe5 100%) !important; color:#173d2b !important; font-family:'Prompt',sans-serif !important; padding:16px !important; }
+    .brand-header { background:linear-gradient(135deg,#0b3828,#15583d 68%,#1c6b47); border:1px solid rgba(232,184,63,.75); box-shadow:0 12px 30px rgba(10,55,38,.18); color:#fff9e8; width:100%; justify-content:center; }
+    .brand-logo { width:76px;height:76px;object-fit:contain;filter:drop-shadow(0 4px 8px rgba(0,0,0,.25)); }
+    .brand-title { color:#fff4c9; letter-spacing:.2px; font-size:17px; }
+    .brand-subtitle { color:#f5d879; }
+    #roomBadge { color:#e7f3df !important; }
+    #loginCard,#micCard { background:rgba(255,255,255,.96) !important; border:1px solid #d8e6d7 !important; border-top:4px solid var(--k-leaf) !important; box-shadow:0 16px 40px rgba(18,65,43,.10) !important; color:#173d2b !important; }
+    #loginCard h2,#micCard h2 { color:var(--k-green) !important; }
+    #hostStatusBadge { border-color:#d6e7d6 !important; }
+    #pinInput { border:2px solid #cbdcc9 !important; background:#fbfdf8 !important; color:#173d2b !important; }
+    #pinInput:focus { border-color:var(--k-gold) !important; outline:3px solid rgba(232,184,63,.18) !important; }
+    #submitPinBtn { background:linear-gradient(135deg,#176344,#2f8b58) !important; border:1px solid #d9b64e !important; color:#fff9e8 !important; }
+    #micCard .bg-slate-50 { background:#f2f8ef !important; border-color:#dce9d8 !important; }
+    #statusBanner { background:#e9f7ed !important; color:#176344 !important; border-color:#b9ddc2 !important; }
+    #fullBanner { background:#fff5d8 !important; color:#795a13 !important; border-color:#ead18a !important; }
+    #playChimeBtn { background:linear-gradient(135deg,#d7a52d,#f0c94d) !important; color:#263c22 !important; border:1px solid #c99720 !important; }
+    #pttBtn { background:linear-gradient(145deg,#176344,#2f8b58) !important; border:5px solid #f5df9c !important; box-shadow:0 12px 28px rgba(20,89,57,.28) !important; }
+    #micRing { background:rgba(232,184,63,.24) !important; }
+    #micGainSlider { accent-color:#2f8b58; }
+    #vuMeterBar { background:#2f8b58 !important; }
+    #logoutBtn { color:#8c6b1d !important; }
+    footer { color:#557663 !important; }
+    button:focus-visible,input:focus-visible { outline:3px solid rgba(232,184,63,.45); outline-offset:2px; }
+    @media (max-width:420px) { body { padding:10px !important; } .brand-logo { width:64px;height:64px; } #loginCard { padding:20px !important; } #micCard { padding:16px !important; } }
+  </style>
+\n</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col justify-between items-center p-4">
+
+  <!-- KruJe Time Alarm branded header -->
+  <header class="w-full max-w-md pt-3 pb-2 text-center">
+    <div class="brand-header inline-flex items-center gap-3 px-5 py-3 rounded-3xl">
+      <img src="./assets/kruje-logo.webp" alt="KruJe Time Alarm" class="brand-logo" />
+      <div class="text-left">
+        <h1 class="brand-title font-bold text-base leading-tight">KruJe Time Alarm</h1>
+        <p class="brand-subtitle text-[11px] font-medium">ระบบประกาศเสียงออนไลน์</p>
+        <p class="text-[10px] opacity-75" id="roomBadge">กำลังเชื่อมต่อ...</p>
+      </div>
+    </div>
+  </header>
+
+  <main class="w-full max-w-md flex-1 flex flex-col justify-center items-center my-auto">
+
+    <!-- Step 1: PIN Login Card -->
+    <div id="loginCard" class="w-full bg-white rounded-3xl shadow-sm border border-slate-200 p-6 flex flex-col items-center">
+      <div class="w-14 h-14 bg-sky-50 text-sky-600 rounded-2xl flex items-center justify-center text-2xl mb-3">
+        🔐
+      </div>
+      <h2 class="font-bold text-lg text-slate-800 mb-1">รหัสผ่านเข้าห้องประกาศ</h2>
+      <p class="text-xs text-slate-400 text-center mb-3">กรอกรหัส PIN ที่กำหนดไว้ในคอมพิวเตอร์</p>
+
+      <!-- Machine Online/Offline Status Badge -->
+      <div id="hostStatusBadge" class="w-full flex items-center justify-center gap-2 py-2 px-3 rounded-2xl text-xs font-semibold bg-slate-100 text-slate-500 border border-slate-200 transition-all duration-300 mb-4">
+        <span id="hostStatusDot" class="w-2.5 h-2.5 rounded-full bg-slate-400"></span>
+        <span id="hostStatusText">กำลังตรวจสอบสถานะคอมพิวเตอร์...</span>
+      </div>
+
+      <div class="w-full space-y-4">
+        <input type="password" id="pinInput" maxlength="8" pattern="[0-9]*" inputmode="numeric" placeholder="••••" class="input input-bordered input-lg w-full text-center text-3xl tracking-widest font-bold border-slate-300 focus:border-sky-500 rounded-2xl" />
+
+        <label class="cursor-pointer flex items-center justify-center gap-2">
+          <input type="checkbox" id="rememberPinCb" class="checkbox checkbox-primary checkbox-sm" checked />
+          <span class="text-xs text-slate-600">จดจำรหัสผ่านในเครื่องนี้</span>
+        </label>
+
+        <button id="submitPinBtn" class="btn btn-primary btn-lg w-full text-white font-bold rounded-2xl shadow-sm">
+          เข้าสู่ระบบ
+        </button>
+      </div>
+
+      <div id="loginErrorMsg" class="mt-4 text-xs font-bold text-rose-500 hidden text-center"></div>
+    </div>
+
+    <!-- Step 2: Main Announcement Control Card -->
+    <div id="micCard" class="w-full bg-white rounded-3xl shadow-sm border border-slate-200 p-5 flex flex-col hidden space-y-4">
+
+      <!-- Live Status Banner -->
+      <div id="statusBanner" class="w-full py-2.5 px-4 rounded-2xl text-center text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center justify-center gap-2">
+        <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-ping"></span>
+        <span id="statusText">พร้อมประกาศ (ว่าง 2/2)</span>
+      </div>
+
+      <!-- Full Line Warning Banner -->
+      <div id="fullBanner" class="w-full py-2.5 px-4 rounded-2xl text-center text-xs font-bold bg-amber-50 text-amber-800 border border-amber-300 hidden">
+        ⚠️ <span class="font-bold">ผู้ประกาศเสียงตามสายเต็มแล้ว</span>
+      </div>
+
+      <!-- Controls Card (Volume & Meter) -->
+      <div class="bg-slate-50 rounded-2xl p-4 border border-slate-100 space-y-3">
+
+        <!-- Microphone Volume Slider -->
+        <div>
+          <div class="flex justify-between items-center text-xs font-semibold text-slate-700 mb-1.5">
+            <span>ระดับเสียงไมค์:</span>
+            <span id="volumePercentText" class="font-mono text-sky-600 font-bold">100%</span>
+          </div>
+          <input type="range" id="micGainSlider" min="0" max="200" value="100" class="range range-primary range-sm w-full" />
+        </div>
+
+        <!-- Live VU Meter -->
+        <div>
+          <div class="w-full bg-slate-200 rounded-full h-2 overflow-hidden">
+            <div id="vuMeterBar" class="h-full bg-emerald-500 rounded-full transition-all duration-75" style="width: 0%;"></div>
+          </div>
+        </div>
+
+        <!-- Mode Switch (Unchecked by default = Push-to-Talk) -->
+        <div class="flex items-center justify-between pt-1 border-t border-slate-200/60">
+          <span class="text-xs text-slate-600 font-medium">โหมดแตะเปิด / แตะปิด</span>
+          <input type="checkbox" id="toggleModeSwitch" class="toggle toggle-sm toggle-primary" />
+        </div>
+
+      </div>
+
+      <!-- Bottom Action Buttons (Chime & Talk) -->
+      <div class="pt-2 flex flex-col items-center space-y-3">
+
+        <!-- Manual Chime Button -->
+        <button id="playChimeBtn" class="btn btn-warning btn-md w-full rounded-2xl text-white font-bold gap-2 shadow-xs border-none bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 active:scale-98 transition-all">
+          <span class="text-lg">🔔</span>
+          <span id="chimeBtnText">เล่นเสียงกริ่งเตือน</span>
+        </button>
+
+        <!-- Giant Talk Button -->
+        <div class="relative py-2 flex items-center justify-center">
+          <div id="micRing" class="absolute w-44 h-44 rounded-full bg-rose-500/20 pulse-ring hidden"></div>
+
+          <button id="pttBtn" class="relative z-10 w-36 h-36 rounded-full bg-gradient-to-br from-rose-500 to-rose-600 hover:from-rose-600 hover:to-rose-700 text-white shadow-lg active:scale-95 transition-all flex flex-col items-center justify-center border-4 border-white cursor-pointer select-none">
+            <span id="micIcon" class="text-4xl mb-1">🎙️</span>
+            <span id="micBtnText" class="font-bold text-sm text-center leading-tight">กดค้าง<br>เพื่อประกาศ</span>
+          </button>
+        </div>
+
+        <p id="micHelperMsg" class="text-[11px] text-slate-400 text-center min-h-[16px]"></p>
+
+      </div>
+
+      <!-- Card Footer -->
+      <div class="pt-2 border-t border-slate-100 flex justify-between items-center text-xs text-slate-400">
+        <span id="clientBroadcasterCount">ผู้ประกาศในสาย: 0/2</span>
+        <button id="logoutBtn" class="text-slate-400 hover:text-rose-500 font-medium transition-colors">ออกจากระบบ</button>
+      </div>
+
+    </div>
+
+  </main>
+
+  <footer class="text-center py-2 text-[11px] text-slate-400 font-medium">
+    KruJe Time Alarm · School Bell, Audio & Remote Announcement
+  </footer>
+
+  <script>
+    const RELAY_BROKERS = [
+      'wss://broker.emqx.io:8084/mqtt',
+      'wss://broker.hivemq.com:8884/mqtt'
+    ];
+
+    const IMA_INDEX_TABLE = [
+      -1, -1, -1, -1, 2, 4, 6, 8,
+      -1, -1, -1, -1, 2, 4, 6, 8
+    ];
+
+    const IMA_STEP_TABLE = [
+      7, 8, 9, 10, 11, 12, 13, 14, 16, 17,
+      19, 21, 23, 25, 28, 31, 34, 37, 41, 45,
+      50, 55, 60, 66, 73, 80, 88, 97, 107, 118,
+      130, 143, 157, 173, 190, 209, 230, 253, 279, 307,
+      337, 371, 408, 449, 494, 544, 598, 658, 724, 796,
+      876, 963, 1060, 1166, 1282, 1411, 1552, 1707, 1878, 2066,
+      2272, 2499, 2749, 3024, 3327, 3660, 4026, 4428, 4871, 5358,
+      5894, 6484, 7132, 7845, 8630, 9493, 10442, 11487, 12635, 13899,
+      15289, 16818, 18500, 20350, 22385, 24623, 27086, 29794, 32767
+    ];
+
+    function encodeImaAdpcmPacket(int16Samples, seq, state) {
+      const sampleCount = int16Samples.length - (int16Samples.length % 2);
+      const out = new Uint8Array(6 + (sampleCount >> 1));
+      const view = new DataView(out.buffer);
+      let valpred = state.valpred;
+      let index = state.index;
+
+      view.setUint16(0, seq & 0xFFFF, true);
+      view.setInt16(2, valpred, true);
+      out[4] = index & 0xFF;
+      out[5] = 0;
+
+      function encodeOne(sample) {
+        let step = IMA_STEP_TABLE[index];
+        let diff = sample - valpred;
+        let code = 0;
+        if (diff < 0) {
+          code = 8;
+          diff = -diff;
+        }
+        let vpdiff = step >> 3;
+        if (diff >= step) { code |= 4; diff -= step; vpdiff += step; }
+        step >>= 1;
+        if (diff >= step) { code |= 2; diff -= step; vpdiff += step; }
+        step >>= 1;
+        if (diff >= step) { code |= 1; vpdiff += step; }
+
+        if (code & 8) valpred -= vpdiff;
+        else valpred += vpdiff;
+        if (valpred > 32767) valpred = 32767;
+        else if (valpred < -32768) valpred = -32768;
+
+        index += IMA_INDEX_TABLE[code];
+        if (index < 0) index = 0;
+        else if (index > 88) index = 88;
+        return code;
+      }
+
+      for (let i = 0; i < sampleCount; i += 2) {
+        const c0 = encodeOne(int16Samples[i]);
+        const c1 = encodeOne(int16Samples[i + 1]);
+        out[6 + (i >> 1)] = (c0 & 0x0F) | ((c1 & 0x0F) << 4);
+      }
+
+      state.valpred = valpred;
+      state.index = index;
+      return out;
+    }
+
+    class SimpleMqttWs {
+      constructor(url, clientId, { onConnect, onMessage, onClose } = {}) {
+        this.url = url;
+        this.clientId = clientId;
+        this.onConnect = onConnect;
+        this.onMessage = onMessage;
+        this.onClose = onClose;
+        this.ws = null;
+        this.connected = false;
+        this.destroyed = false;
+        this.packetId = 1;
+        this.rxBuf = new Uint8Array(0);
+        this.pingTimer = null;
+        this.lastActivity = 0;
+        this.encoder = new TextEncoder();
+        this.decoder = new TextDecoder();
+      }
+
+      _encodeRemLen(len) {
+        const out = [];
+        do {
+          let b = len % 128;
+          len = Math.floor(len / 128);
+          if (len > 0) b |= 0x80;
+          out.push(b);
+        } while (len > 0);
+        return out;
+      }
+
+      _encodeStr(str) {
+        const bytes = this.encoder.encode(str);
+        const out = new Uint8Array(2 + bytes.length);
+        out[0] = (bytes.length >> 8) & 0xFF;
+        out[1] = bytes.length & 0xFF;
+        out.set(bytes, 2);
+        return out;
+      }
+
+      _buildPacket(headerByte, bodyParts) {
+        let bodyLen = 0;
+        for (const p of bodyParts) bodyLen += p.length;
+        const remLen = this._encodeRemLen(bodyLen);
+        const pkt = new Uint8Array(1 + remLen.length + bodyLen);
+        pkt[0] = headerByte;
+        for (let i = 0; i < remLen.length; i++) pkt[1 + i] = remLen[i];
+        let offset = 1 + remLen.length;
+        for (const p of bodyParts) {
+          pkt.set(p, offset);
+          offset += p.length;
+        }
+        return pkt;
+      }
+
+      connect() {
+        if (this.destroyed) return;
+        try {
+          this.ws = new WebSocket(this.url, 'mqtt');
+          this.ws.binaryType = 'arraybuffer';
+
+          this.ws.onopen = () => {
+            if (this.destroyed) { try { this.ws.close(); } catch (e) {} return; }
+            this.lastActivity = Date.now();
+            const vh = new Uint8Array([0x00, 0x04, 0x4D, 0x51, 0x54, 0x54, 0x04, 0x02, 0x00, 0x1E]);
+            const cid = this._encodeStr(this.clientId);
+            this.ws.send(this._buildPacket(0x10, [vh, cid]));
+          };
+
+          this.ws.onmessage = (ev) => {
+            if (this.destroyed) return;
+            this.lastActivity = Date.now();
+            const chunk = new Uint8Array(ev.data);
+            const merged = new Uint8Array(this.rxBuf.length + chunk.length);
+            merged.set(this.rxBuf, 0);
+            merged.set(chunk, this.rxBuf.length);
+            this.rxBuf = merged;
+            this._parseBuffer();
+          };
+
+          this.ws.onerror = () => {};
+
+          this.ws.onclose = () => {
+            this._stopPing();
+            const wasConnected = this.connected;
+            this.connected = false;
+            if (!this.destroyed && this.onClose) this.onClose(wasConnected);
+          };
+        } catch (e) {
+          this.connected = false;
+          if (!this.destroyed && this.onClose) this.onClose(false);
+        }
+      }
+
+      _parseBuffer() {
+        while (this.rxBuf.length >= 2) {
+          let multiplier = 1;
+          let remLen = 0;
+          let idx = 1;
+          let completeLen = false;
+
+          while (idx < this.rxBuf.length) {
+            const encodedByte = this.rxBuf[idx++];
+            remLen += (encodedByte & 0x7F) * multiplier;
+            if ((encodedByte & 0x80) === 0) {
+              completeLen = true;
+              break;
+            }
+            multiplier *= 128;
+            if (multiplier > 128 * 128 * 128) {
+              this.close();
+              return;
+            }
+          }
+
+          if (!completeLen || this.rxBuf.length < idx + remLen) break;
+
+          const headerByte = this.rxBuf[0];
+          const pktType = headerByte & 0xF0;
+          const body = this.rxBuf.subarray(idx, idx + remLen);
+          this.rxBuf = this.rxBuf.subarray(idx + remLen);
+
+          if (pktType === 0x20 && body.length >= 2 && body[1] === 0x00) {
+            this.connected = true;
+            this._startPing();
+            if (this.onConnect) this.onConnect(this);
+          } else if (pktType === 0x30) {
+            const qos = (headerByte >> 1) & 0x03;
+            if (body.length < 2) continue;
+            const topicLen = (body[0] << 8) | body[1];
+            let pos = 2 + topicLen;
+            if (pos > body.length) continue;
+            const topic = this.decoder.decode(body.subarray(2, pos));
+            if (qos > 0) pos += 2;
+            const payload = body.slice(pos);
+            if (this.onMessage) this.onMessage(topic, payload, this);
+          }
+        }
+      }
+
+      _startPing() {
+        this._stopPing();
+        this.pingTimer = setInterval(() => {
+          if (!this.ws || this.ws.readyState !== 1) return;
+          if (Date.now() - this.lastActivity > 35000) {
+            try { this.ws.close(); } catch (e) {}
+            return;
+          }
+          try {
+            this.ws.send(new Uint8Array([0xC0, 0x00]));
+          } catch (e) {}
+        }, 15000);
+      }
+
+      _stopPing() {
+        if (this.pingTimer) {
+          clearInterval(this.pingTimer);
+          this.pingTimer = null;
+        }
+      }
+
+      subscribe(topic) {
+        if (!this.connected || !this.ws || this.ws.readyState !== 1) return;
+        const pid = this.packetId;
+        this.packetId = (this.packetId % 65535) + 1;
+        const pidBytes = new Uint8Array([(pid >> 8) & 0xFF, pid & 0xFF]);
+        const topicBytes = this._encodeStr(topic);
+        const qosByte = new Uint8Array([0x00]);
+        try {
+          this.ws.send(this._buildPacket(0x82, [pidBytes, topicBytes, qosByte]));
+        } catch (e) {}
+      }
+
+      publish(topic, payload) {
+        if (!this.connected || !this.ws || this.ws.readyState !== 1) return false;
+        const topicBytes = this._encodeStr(topic);
+        let payloadBytes;
+        if (payload instanceof Uint8Array) {
+          payloadBytes = payload;
+        } else if (typeof payload === 'string') {
+          payloadBytes = this.encoder.encode(payload);
+        } else {
+          payloadBytes = this.encoder.encode(JSON.stringify(payload));
+        }
+        try {
+          this.ws.send(this._buildPacket(0x30, [topicBytes, payloadBytes]));
+          return true;
+        } catch (e) {
+          return false;
+        }
+      }
+
+      close() {
+        this.destroyed = true;
+        this._stopPing();
+        this.connected = false;
+        if (this.ws) {
+          try {
+            if (this.ws.readyState === 1) this.ws.send(new Uint8Array([0xE0, 0x00]));
+            this.ws.close();
+          } catch (e) {}
+          this.ws = null;
+        }
+      }
+    }
+
+    const urlParams = new URLSearchParams(window.location.search);
+    const roomId = urlParams.get('room') || '';
+    const clientId = 'gac_' + Math.random().toString(36).slice(2, 10);
+
+    const roomBadge = document.getElementById('roomBadge');
+    const loginCard = document.getElementById('loginCard');
+    const micCard = document.getElementById('micCard');
+    const pinInput = document.getElementById('pinInput');
+    const rememberPinCb = document.getElementById('rememberPinCb');
+    const submitPinBtn = document.getElementById('submitPinBtn');
+    const loginErrorMsg = document.getElementById('loginErrorMsg');
+
+    const statusBanner = document.getElementById('statusBanner');
+    const statusText = document.getElementById('statusText');
+    const fullBanner = document.getElementById('fullBanner');
+    const micGainSlider = document.getElementById('micGainSlider');
+    const volumePercentText = document.getElementById('volumePercentText');
+    const vuMeterBar = document.getElementById('vuMeterBar');
+    const toggleModeSwitch = document.getElementById('toggleModeSwitch');
+
+    const playChimeBtn = document.getElementById('playChimeBtn');
+    const chimeBtnText = document.getElementById('chimeBtnText');
+    const pttBtn = document.getElementById('pttBtn');
+    const micIcon = document.getElementById('micIcon');
+    const micBtnText = document.getElementById('micBtnText');
+    const micRing = document.getElementById('micRing');
+    const micHelperMsg = document.getElementById('micHelperMsg');
+    const clientBroadcasterCount = document.getElementById('clientBroadcasterCount');
+    const logoutBtn = document.getElementById('logoutBtn');
+
+    const hostStatusBadge = document.getElementById('hostStatusBadge');
+    const hostStatusDot = document.getElementById('hostStatusDot');
+    const hostStatusText = document.getElementById('hostStatusText');
+
+    let relayClient = null;
+    let currentBrokerIdx = 0;
+    let brokerConnectTimer = null;
+    let pongTimeoutTimer = null;
+    let heartbeatTimer = null;
+    let authTimeoutTimer = null;
+
+    let isHostOnline = false;
+    let isLoggedIn = false;
+    let sessionToken = '';
+    let pendingAuthPin = null;
+    let currentEnteredPin = '';
+    let autoLoginAttempted = false;
+
+    let rawAudioStream = null;
+    let audioContext = null;
+    let gainNode = null;
+    let analyserNode = null;
+    let processorNode = null;
+    let silentSinkNode = null;
+    let vuAnimationId = null;
+
+    let isBroadcasting = false;
+    let isRequestingMic = false;
+    let isLineFull = false;
+    let currentGain = 1.0;
+    let activeBroadcasterCount = 0;
+    let audioSeq = 0;
+    let adpcmState = { valpred: 0, index: 0 };
+    let pcmQueue = [];
+    let resamplePhase = 0;
+
+    let savedPin = localStorage.getItem('good_alarm_pin_' + roomId) || '';
+
+    function updateHostStatusBadge(status, detail) {
+      if (!hostStatusBadge) return;
+      if (status === 'online') {
+        hostStatusBadge.className = 'w-full flex items-center justify-center gap-2 py-2 px-3 rounded-2xl text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 transition-all duration-300 mb-4 cursor-default';
+        hostStatusDot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse';
+        hostStatusText.innerHTML = '🟢 คอมพิวเตอร์: ออนไลน์ พร้อมใช้งาน (Online)';
+      } else if (status === 'offline') {
+        hostStatusBadge.className = 'w-full flex items-center justify-center gap-2 py-2 px-3 rounded-2xl text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200 transition-all duration-300 mb-4 cursor-pointer hover:bg-rose-100 active:scale-95';
+        hostStatusDot.className = 'w-2.5 h-2.5 rounded-full bg-rose-500';
+        hostStatusText.innerHTML = '🔴 คอมพิวเตอร์: ออฟไลน์ ' + (detail ? '(' + detail + ') ' : '') + '<span class="underline ml-1 font-bold">🔄 แตะลองใหม่</span>';
+      } else {
+        hostStatusBadge.className = 'w-full flex items-center justify-center gap-2 py-2 px-3 rounded-2xl text-xs font-semibold bg-slate-100 text-slate-500 border border-slate-200 transition-all duration-300 mb-4 cursor-default';
+        hostStatusDot.className = 'w-2.5 h-2.5 rounded-full bg-slate-400 animate-pulse';
+        hostStatusText.innerHTML = '⚪ ' + (detail || 'กำลังตรวจสอบสถานะคอมพิวเตอร์...');
+      }
+    }
+
+    function sendControl(obj) {
+      if (!relayClient || !relayClient.connected || !roomId) return false;
+      return relayClient.publish(`ga/v2/${roomId}/c2h`, Object.assign({ clientId: clientId }, obj));
+    }
+
+    function sendHostPing(showChecking) {
+      if (!relayClient || !relayClient.connected) {
+        connectRelayBroker(currentBrokerIdx);
+        return;
+      }
+      if (showChecking && !isHostOnline) {
+        updateHostStatusBadge('checking', 'กำลังตรวจสอบสถานะคอมพิวเตอร์...');
+      }
+      sendControl({ type: 'ping' });
+
+      if (pongTimeoutTimer) clearTimeout(pongTimeoutTimer);
+      pongTimeoutTimer = setTimeout(() => {
+        if (!isHostOnline) {
+          updateHostStatusBadge('offline');
+          if (pendingAuthPin) {
+            clearTimeout(authTimeoutTimer);
+            pendingAuthPin = null;
+            showLoginError('คอมพิวเตอร์ไม่ได้เปิดระบบประกาศ หรือไม่ได้เชื่อมต่ออินเทอร์เน็ต');
+          }
+        }
+      }, 4500);
+    }
+
+    function connectRelayBroker(brokerIdx) {
+      if (!roomId) return;
+      currentBrokerIdx = brokerIdx % RELAY_BROKERS.length;
+
+      if (brokerConnectTimer) {
+        clearTimeout(brokerConnectTimer);
+        brokerConnectTimer = null;
+      }
+      if (relayClient) {
+        try { relayClient.close(); } catch (e) {}
+        relayClient = null;
+      }
+
+      const url = RELAY_BROKERS[currentBrokerIdx];
+      if (!isHostOnline) {
+        updateHostStatusBadge('checking', 'กำลังเชื่อมต่อเซิร์ฟเวอร์ประกาศ...');
+      }
+
+      const mqttCid = clientId + '_' + Math.floor(Math.random() * 1000);
+      relayClient = new SimpleMqttWs(url, mqttCid, {
+        onConnect: (c) => {
+          if (brokerConnectTimer) {
+            clearTimeout(brokerConnectTimer);
+            brokerConnectTimer = null;
+          }
+          c.subscribe(`ga/v2/${roomId}/h2c/${clientId}`);
+          c.subscribe(`ga/v2/${roomId}/bcast`);
+          setTimeout(() => {
+            sendHostPing(false);
+            if (pendingAuthPin) {
+              sendControl({ type: 'auth', pin: pendingAuthPin });
+            }
+          }, 150);
+        },
+        onMessage: (topic, payload) => {
+          let data;
+          try {
+            data = JSON.parse(new TextDecoder().decode(payload));
+          } catch (e) {
+            return;
+          }
+          if (!data) return;
+          if (data.type === 'PONG') {
+            if (pongTimeoutTimer) clearTimeout(pongTimeoutTimer);
+            if (data.isOnline) {
+              isHostOnline = true;
+              updateHostStatusBadge('online');
+              if (isLoggedIn) {
+                updateRoomStatus(data.activeCount, data.isFull);
+              } else if (savedPin && !autoLoginAttempted && !pendingAuthPin) {
+                autoLoginAttempted = true;
+                connectToHost(savedPin);
+              }
+            } else {
+              isHostOnline = false;
+              updateHostStatusBadge('offline');
+            }
+          } else {
+            handleHostMessage(data);
+          }
+        },
+        onClose: () => {
+          isHostOnline = false;
+          if (!isLoggedIn) {
+            updateHostStatusBadge('offline', 'ขาดการเชื่อมต่อ');
+          } else {
+            stopBroadcasting();
+            statusText.textContent = '⚠️ กำลังเชื่อมต่อเซิร์ฟเวอร์ใหม่...';
+            statusBanner.className = 'w-full py-2.5 px-4 rounded-2xl text-center text-xs font-bold bg-amber-50 text-amber-700 border border-amber-200 flex items-center justify-center gap-2';
+          }
+          brokerConnectTimer = setTimeout(() => {
+            connectRelayBroker(currentBrokerIdx + 1);
+          }, 2500);
+        }
+      });
+
+      brokerConnectTimer = setTimeout(() => {
+        if (!relayClient || !relayClient.connected) {
+          connectRelayBroker(currentBrokerIdx + 1);
+        }
+      }, 4500);
+
+      relayClient.connect();
+    }
+
+    hostStatusBadge.addEventListener('click', () => {
+      if (!isHostOnline && loginCard && !loginCard.classList.contains('hidden')) {
+        if (relayClient && relayClient.connected) {
+          sendHostPing(true);
+        } else {
+          connectRelayBroker(currentBrokerIdx + 1);
+        }
+      }
+    });
+
+    if (!roomId) {
+      roomBadge.textContent = '❌ ไม่พบรหัสห้องประกาศ กรุณาสแกนใหม่อีกครั้ง';
+      roomBadge.className = 'text-[11px] text-rose-500 font-bold';
+      submitPinBtn.disabled = true;
+      updateHostStatusBadge('offline');
+    } else {
+      roomBadge.textContent = 'ห้อง: ' + roomId;
+      if (savedPin) pinInput.value = savedPin;
+      connectRelayBroker(0);
+
+      heartbeatTimer = setInterval(() => {
+        if (!relayClient || !relayClient.connected) return;
+        if (!isLoggedIn || !isBroadcasting) {
+          sendControl({ type: 'ping' });
+        }
+      }, 6000);
+    }
+
+    // Volume Slider Handler
+    micGainSlider.addEventListener('input', () => {
+      const val = parseInt(micGainSlider.value, 10);
+      volumePercentText.textContent = val + '%';
+      currentGain = val / 100;
+      if (gainNode && audioContext) {
+        gainNode.gain.setTargetAtTime(currentGain, audioContext.currentTime, 0.05);
+      }
+    });
+
+    function resetLoginButton() {
+      submitPinBtn.disabled = false;
+      submitPinBtn.innerHTML = 'เข้าสู่ระบบ';
+    }
+
+    function connectToHost(pin) {
+      loginErrorMsg.classList.add('hidden');
+      submitPinBtn.disabled = true;
+      submitPinBtn.innerHTML = '<span class="loading loading-spinner loading-xs"></span> กำลังเข้าสู่ระบบ...';
+
+      currentEnteredPin = pin;
+      pendingAuthPin = pin;
+
+      if (authTimeoutTimer) clearTimeout(authTimeoutTimer);
+      authTimeoutTimer = setTimeout(() => {
+        if (pendingAuthPin) {
+          pendingAuthPin = null;
+          showLoginError('เชื่อมต่อคอมพิวเตอร์ไม่สำเร็จ กรุณาตรวจสอบว่าเปิดระบบประกาศบนคอมแล้ว');
+        }
+      }, 7000);
+
+      if (relayClient && relayClient.connected) {
+        sendControl({ type: 'auth', pin: pin });
+      } else {
+        connectRelayBroker(currentBrokerIdx);
+      }
+    }
+
+    function handleHostMessage(data) {
+      if (data.type === 'AUTH_RESULT') {
+        if (authTimeoutTimer) clearTimeout(authTimeoutTimer);
+        pendingAuthPin = null;
+        resetLoginButton();
+
+        if (data.success) {
+          isHostOnline = true;
+          isLoggedIn = true;
+          sessionToken = data.sessionToken || '';
+          updateHostStatusBadge('online');
+          if (rememberPinCb.checked && currentEnteredPin) {
+            localStorage.setItem('good_alarm_pin_' + roomId, currentEnteredPin);
+          } else {
+            localStorage.removeItem('good_alarm_pin_' + roomId);
+          }
+          loginCard.classList.add('hidden');
+          micCard.classList.remove('hidden');
+          updateRoomStatus(data.activeCount, data.isFull);
+
+          if (!window.isSecureContext || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+            micHelperMsg.textContent = '⚠️ ต้องเปิดผ่านลิงก์ HTTPS เพื่อใช้งานไมโครโฟนบนมือถือ';
+            micHelperMsg.className = 'text-[11px] text-rose-500 font-bold text-center min-h-[16px]';
+          } else {
+            micHelperMsg.textContent = 'แตะหรือกดค้างปุ่มไมค์เพื่อเริ่มประกาศสด';
+            micHelperMsg.className = 'text-[11px] text-slate-400 text-center min-h-[16px]';
+          }
+        } else {
+          showLoginError(data.message || 'รหัส PIN ไม่ถูกต้อง');
+        }
+      } else if (data.type === 'STATUS_UPDATE') {
+        updateRoomStatus(data.activeCount, data.isFull);
+      } else if (data.type === 'FORCE_DISCONNECT') {
+        stopBroadcasting();
+        releaseMicHardware();
+        isLoggedIn = false;
+        sessionToken = '';
+        showLoginError(data.message || 'ถูกตัดการเชื่อมต่อจากคอมพิวเตอร์');
+        micCard.classList.add('hidden');
+        loginCard.classList.remove('hidden');
+        sendHostPing(true);
+      }
+    }
+
+    function updateRoomStatus(activeCount, isFull) {
+      activeBroadcasterCount = activeCount || 0;
+      isLineFull = !!isFull;
+      clientBroadcasterCount.textContent = 'ผู้ประกาศในสาย: ' + activeBroadcasterCount + '/2';
+
+      if (isLineFull && !isBroadcasting) {
+        fullBanner.classList.remove('hidden');
+        statusBanner.classList.add('hidden');
+        pttBtn.disabled = true;
+        pttBtn.classList.add('opacity-50', 'cursor-not-allowed');
+      } else {
+        fullBanner.classList.add('hidden');
+        statusBanner.classList.remove('hidden');
+        pttBtn.disabled = false;
+        pttBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+
+        if (isBroadcasting) {
+          statusText.textContent = '🔴 กำลังประกาศเสียงออกลำโพง...';
+          statusBanner.className = 'w-full py-2.5 px-4 rounded-2xl text-center text-xs font-bold bg-rose-50 text-rose-700 border border-rose-300 flex items-center justify-center gap-2';
+        } else {
+          statusText.textContent = 'พร้อมประกาศ (ว่าง ' + Math.max(0, 2 - activeBroadcasterCount) + '/2)';
+          statusBanner.className = 'w-full py-2.5 px-4 rounded-2xl text-center text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center justify-center gap-2';
+        }
+      }
+    }
+
+    function showLoginError(msg) {
+      loginErrorMsg.textContent = msg;
+      loginErrorMsg.classList.remove('hidden');
+      resetLoginButton();
+    }
+
+    submitPinBtn.addEventListener('click', () => {
+      const pin = pinInput.value.trim();
+      if (!pin) {
+        showLoginError('กรุณากรอกรหัส PIN');
+        return;
+      }
+      connectToHost(pin);
+    });
+
+    pinInput.addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') submitPinBtn.click();
+    });
+
+    // Play Chime Action
+    if (playChimeBtn) {
+      playChimeBtn.addEventListener('click', () => {
+        if (!relayClient || !relayClient.connected || !sessionToken) {
+          alert('ยังไม่ได้เชื่อมต่อกับคอมพิวเตอร์');
+          return;
+        }
+        sendControl({ type: 'play_chime', sessionToken: sessionToken });
+        playChimeBtn.disabled = true;
+        chimeBtnText.textContent = '🔊 กำลังเล่นเสียงกริ่ง...';
+        setTimeout(() => {
+          playChimeBtn.disabled = false;
+          chimeBtnText.textContent = 'เล่นเสียงกริ่งเตือน';
+        }, 3500);
+      });
+    }
+
+    async function ensureMicReady() {
+      if (!window.isSecureContext || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        throw new Error('เบราว์เซอร์ไม่อนุญาตให้ใช้ไมโครโฟนบนลิงก์ที่ไม่ใช่ HTTPS');
+      }
+
+      if (!rawAudioStream || rawAudioStream.getAudioTracks().every(t => t.readyState === 'ended')) {
+        isRequestingMic = true;
+        try {
+          rawAudioStream = await navigator.mediaDevices.getUserMedia({
+            audio: {
+              echoCancellation: true,
+              noiseSuppression: true,
+              autoGainControl: false
+            }
+          });
+        } finally {
+          isRequestingMic = false;
+        }
+      }
+
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!audioContext || audioContext.state === 'closed') {
+        audioContext = new AudioCtx();
+      }
+      if (audioContext.state === 'suspended') {
+        await audioContext.resume();
+      }
+
+      if (!processorNode) {
+        const source = audioContext.createMediaStreamSource(rawAudioStream);
+        gainNode = audioContext.createGain();
+        gainNode.gain.value = currentGain;
+
+        analyserNode = audioContext.createAnalyser();
+        analyserNode.fftSize = 256;
+
+        processorNode = audioContext.createScriptProcessor(4096, 1, 1);
+        silentSinkNode = audioContext.createGain();
+        silentSinkNode.gain.value = 0;
+
+        const targetRate = 16000;
+        const chunkSamples = 2048; // 128ms at 16kHz (~1030 bytes ADPCM)
+
+        processorNode.onaudioprocess = (ev) => {
+          const outData = ev.outputBuffer.getChannelData(0);
+          outData.fill(0);
+
+          if (!isBroadcasting || !relayClient || !relayClient.connected || !sessionToken) return;
+
+          const input = ev.inputBuffer.getChannelData(0);
+          const inRate = audioContext.sampleRate || 48000;
+          const step = inRate / targetRate;
+
+          let pos = resamplePhase;
+          while (pos < input.length) {
+            const i0 = Math.floor(pos);
+            const i1 = Math.min(i0 + 1, input.length - 1);
+            const frac = pos - i0;
+            const s = input[i0] * (1 - frac) + input[i1] * frac;
+            const clamped = Math.max(-1, Math.min(1, s));
+            pcmQueue.push(Math.round(clamped * 32767));
+            pos += step;
+          }
+          resamplePhase = pos - input.length;
+
+          while (pcmQueue.length >= chunkSamples) {
+            const slice = pcmQueue.splice(0, chunkSamples);
+            const packet = encodeImaAdpcmPacket(slice, audioSeq++, adpcmState);
+            relayClient.publish(`ga/v2/${roomId}/a/${clientId}/${sessionToken}`, packet);
+          }
+        };
+
+        source.connect(gainNode);
+        gainNode.connect(analyserNode);
+        gainNode.connect(processorNode);
+        processorNode.connect(silentSinkNode);
+        silentSinkNode.connect(audioContext.destination);
+      }
+    }
+
+    function releaseMicHardware() {
+      if (processorNode) {
+        try { processorNode.disconnect(); } catch (e) {}
+        processorNode.onaudioprocess = null;
+        processorNode = null;
+      }
+      if (silentSinkNode) {
+        try { silentSinkNode.disconnect(); } catch (e) {}
+        silentSinkNode = null;
+      }
+      if (gainNode) {
+        try { gainNode.disconnect(); } catch (e) {}
+        gainNode = null;
+      }
+      if (analyserNode) {
+        try { analyserNode.disconnect(); } catch (e) {}
+        analyserNode = null;
+      }
+      if (rawAudioStream) {
+        rawAudioStream.getTracks().forEach(track => track.stop());
+        rawAudioStream = null;
+      }
+      if (audioContext && audioContext.state !== 'closed') {
+        try { audioContext.close(); } catch (e) {}
+        audioContext = null;
+      }
+    }
+
+    async function startBroadcasting() {
+      if (isBroadcasting || isLineFull || isRequestingMic) return;
+      if (!relayClient || !relayClient.connected || !sessionToken) {
+        micHelperMsg.textContent = '⚠️ กำลังเชื่อมต่อเซิร์ฟเวอร์ใหม่ กรุณารอสักครู่...';
+        return;
+      }
+
+      const hadMicBefore = !!rawAudioStream;
+      try {
+        await ensureMicReady();
+
+        // If this was the very first permission popup in Push-to-Talk mode, let user press cleanly now
+        if (!hadMicBefore && !toggleModeSwitch.checked) {
+          micHelperMsg.textContent = '✅ อนุญาตไมโครโฟนแล้ว! กดค้างเพื่อประกาศได้เลย';
+          micHelperMsg.className = 'text-[11px] text-emerald-600 font-semibold text-center min-h-[16px]';
+          return;
+        }
+
+        pcmQueue = [];
+        resamplePhase = 0;
+        audioSeq = 0;
+        adpcmState = { valpred: 0, index: 0 };
+
+        isBroadcasting = true;
+        sendControl({ type: 'audio_start', sessionToken: sessionToken });
+
+        micRing.classList.remove('hidden');
+        pttBtn.classList.add('scale-105', 'ring-4', 'ring-rose-400');
+        micIcon.textContent = '🔊';
+        micBtnText.innerHTML = toggleModeSwitch.checked ? 'กำลังพูด...<br>(แตะปิด)' : 'กำลังพูด...';
+        micHelperMsg.textContent = 'กำลังส่งเสียงสดออกลำโพงคอมพิวเตอร์';
+        micHelperMsg.className = 'text-[11px] text-rose-500 font-semibold text-center min-h-[16px]';
+        updateRoomStatus(Math.max(1, activeBroadcasterCount), false);
+
+        startVuMeter();
+      } catch (err) {
+        console.error('Mic error:', err);
+        const msg = err && err.message ? err.message : 'ไม่สามารถเข้าถึงไมโครโฟนได้';
+        micHelperMsg.textContent = '❌ ' + msg;
+        micHelperMsg.className = 'text-[11px] text-rose-500 font-bold text-center min-h-[16px]';
+        alert('ไม่สามารถเข้าถึงไมโครโฟนได้: ' + msg);
+        stopBroadcasting();
+      }
+    }
+
+    function stopBroadcasting() {
+      if (isRequestingMic) return;
+      if (!isBroadcasting) return;
+      isBroadcasting = false;
+      pcmQueue = [];
+
+      stopVuMeter();
+      if (relayClient && relayClient.connected && sessionToken) {
+        sendControl({ type: 'audio_stop', sessionToken: sessionToken });
+      }
+
+      micRing.classList.add('hidden');
+      pttBtn.classList.remove('scale-105', 'ring-4', 'ring-rose-400');
+      micIcon.textContent = '🎙️';
+      micBtnText.innerHTML = toggleModeSwitch.checked ? 'แตะเพื่อพูด' : 'กดค้าง<br>เพื่อประกาศ';
+      micHelperMsg.textContent = toggleModeSwitch.checked ? 'แตะปุ่มเพื่อเปิดไมค์ประกาศ' : 'กดค้างปุ่มไมค์เพื่อประกาศสด';
+      micHelperMsg.className = 'text-[11px] text-slate-400 text-center min-h-[16px]';
+      updateRoomStatus(Math.max(0, activeBroadcasterCount - 1), isLineFull);
+    }
+
+    // VU Meter Animation Loop
+    function startVuMeter() {
+      if (!analyserNode) return;
+      const dataArray = new Uint8Array(analyserNode.frequencyBinCount);
+
+      function update() {
+        if (!isBroadcasting || !analyserNode) {
+          vuMeterBar.style.width = '0%';
+          return;
+        }
+        analyserNode.getByteFrequencyData(dataArray);
+        let sum = 0;
+        for (let i = 0; i < dataArray.length; i++) {
+          sum += dataArray[i];
+        }
+        const avg = sum / dataArray.length;
+        const percent = Math.min(100, Math.round((avg / 128) * 100));
+
+        vuMeterBar.style.width = percent + '%';
+        if (percent > 85) {
+          vuMeterBar.className = 'h-full bg-rose-500 rounded-full transition-all duration-75';
+        } else if (percent > 65) {
+          vuMeterBar.className = 'h-full bg-amber-500 rounded-full transition-all duration-75';
+        } else {
+          vuMeterBar.className = 'h-full bg-emerald-500 rounded-full transition-all duration-75';
+        }
+
+        vuAnimationId = requestAnimationFrame(update);
+      }
+      update();
+    }
+
+    function stopVuMeter() {
+      if (vuAnimationId) {
+        cancelAnimationFrame(vuAnimationId);
+        vuAnimationId = null;
+      }
+      if (vuMeterBar) {
+        vuMeterBar.style.width = '0%';
+        vuMeterBar.className = 'h-full bg-emerald-500 rounded-full transition-all duration-75';
+      }
+    }
+
+    // Push to Talk Events (Default)
+    pttBtn.addEventListener('touchstart', (e) => {
+      if (toggleModeSwitch.checked) return;
+      e.preventDefault();
+      startBroadcasting();
+    }, { passive: false });
+
+    pttBtn.addEventListener('touchend', (e) => {
+      if (toggleModeSwitch.checked) return;
+      e.preventDefault();
+      stopBroadcasting();
+    }, { passive: false });
+
+    pttBtn.addEventListener('touchcancel', () => {
+      if (toggleModeSwitch.checked) return;
+      stopBroadcasting();
+    });
+
+    pttBtn.addEventListener('mousedown', () => {
+      if (toggleModeSwitch.checked) return;
+      startBroadcasting();
+    });
+
+    pttBtn.addEventListener('mouseup', () => {
+      if (toggleModeSwitch.checked) return;
+      stopBroadcasting();
+    });
+
+    pttBtn.addEventListener('mouseleave', () => {
+      if (!toggleModeSwitch.checked && isBroadcasting) {
+        stopBroadcasting();
+      }
+    });
+
+    pttBtn.addEventListener('click', () => {
+      if (!toggleModeSwitch.checked) return;
+      if (isBroadcasting) {
+        stopBroadcasting();
+      } else {
+        startBroadcasting();
+      }
+    });
+
+    toggleModeSwitch.addEventListener('change', () => {
+      if (isBroadcasting) stopBroadcasting();
+      if (toggleModeSwitch.checked) {
+        micBtnText.innerHTML = 'แตะเพื่อพูด';
+        micHelperMsg.textContent = 'แตะปุ่ม 1 ครั้งเพื่อเปิดไมค์ และแตะอีกครั้งเพื่อปิด';
+      } else {
+        micBtnText.innerHTML = 'กดค้าง<br>เพื่อประกาศ';
+        micHelperMsg.textContent = 'กดค้างปุ่มไมค์เพื่อประกาศสด';
+      }
+    });
+
+    // Auto-stop if screen locks, phone turns off, or user leaves app
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'hidden') {
+        stopBroadcasting();
+        releaseMicHardware();
+      } else if (roomId && (!relayClient || !relayClient.connected)) {
+        connectRelayBroker(currentBrokerIdx);
+      }
+    });
+
+    window.addEventListener('pagehide', () => {
+      stopBroadcasting();
+      releaseMicHardware();
+    });
+
+    logoutBtn.addEventListener('click', () => {
+      stopBroadcasting();
+      releaseMicHardware();
+      isLoggedIn = false;
+      sessionToken = '';
+      localStorage.removeItem('good_alarm_pin_' + roomId);
+      savedPin = '';
+      pinInput.value = '';
+      currentEnteredPin = '';
+      pendingAuthPin = null;
+      micCard.classList.add('hidden');
+      loginCard.classList.remove('hidden');
+      sendHostPing(true);
+    });
+  </script>
+</body>
+</html>
