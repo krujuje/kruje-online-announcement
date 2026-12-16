@@ -34,7 +34,81 @@
       background: #0284c7;
       cursor: pointer;
     }
-  </style>
+  
+/* ===== KruJe Time Alarm: Full Screen Layout ===== */
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden !important;
+}
+
+body {
+  height: 100vh !important;
+  height: 100dvh !important;
+  min-height: 0 !important;
+  box-sizing: border-box !important;
+  padding: clamp(8px, 2vh, 18px) !important;
+  gap: clamp(8px, 1.5vh, 14px) !important;
+  justify-content: center !important;
+  align-items: center !important;
+}
+
+.brand-header {
+  flex: 0 0 auto !important;
+  width: 100%;
+  max-width: 660px;
+  margin: 0 auto !important;
+  padding: clamp(8px, 1.5vh, 16px) !important;
+}
+
+.brand-logo {
+  width: clamp(52px, 9vh, 76px) !important;
+  height: clamp(52px, 9vh, 76px) !important;
+}
+
+#loginCard {
+  width: 100%;
+  max-width: 660px;
+  box-sizing: border-box !important;
+  margin: auto !important;
+  padding: clamp(14px, 2.2vh, 26px) !important;
+}
+
+footer {
+  flex: 0 0 auto !important;
+  margin: 0 !important;
+  padding: 3px !important;
+}
+
+@media (max-height: 700px) {
+  body {
+    gap: 6px !important;
+    padding: 6px !important;
+  }
+  .brand-header {
+    padding: 6px !important;
+  }
+  .brand-logo {
+    width: 48px !important;
+    height: 48px !important;
+  }
+  #loginCard {
+    padding: 12px !important;
+  }
+}
+
+@media (max-width: 600px) {
+  body {
+    padding: 8px !important;
+  }
+  .brand-header {
+    max-width: 100%;
+  }
+  #loginCard {
+    max-width: 100%;
+  }
+}
+</style>
 
   <meta name="theme-color" content="#0d3b2a">
   <style id="kruje-brand-theme">
@@ -63,8 +137,82 @@
     footer { color:#557663 !important; }
     button:focus-visible,input:focus-visible { outline:3px solid rgba(232,184,63,.45); outline-offset:2px; }
     @media (max-width:420px) { body { padding:10px !important; } .brand-logo { width:64px;height:64px; } #loginCard { padding:20px !important; } #micCard { padding:16px !important; } }
-  </style>
-\n</head>
+  
+/* ===== KruJe Time Alarm: Full Screen Layout ===== */
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden !important;
+}
+
+body {
+  height: 100vh !important;
+  height: 100dvh !important;
+  min-height: 0 !important;
+  box-sizing: border-box !important;
+  padding: clamp(8px, 2vh, 18px) !important;
+  gap: clamp(8px, 1.5vh, 14px) !important;
+  justify-content: center !important;
+  align-items: center !important;
+}
+
+.brand-header {
+  flex: 0 0 auto !important;
+  width: 100%;
+  max-width: 660px;
+  margin: 0 auto !important;
+  padding: clamp(8px, 1.5vh, 16px) !important;
+}
+
+.brand-logo {
+  width: clamp(52px, 9vh, 76px) !important;
+  height: clamp(52px, 9vh, 76px) !important;
+}
+
+#loginCard {
+  width: 100%;
+  max-width: 660px;
+  box-sizing: border-box !important;
+  margin: auto !important;
+  padding: clamp(14px, 2.2vh, 26px) !important;
+}
+
+footer {
+  flex: 0 0 auto !important;
+  margin: 0 !important;
+  padding: 3px !important;
+}
+
+@media (max-height: 700px) {
+  body {
+    gap: 6px !important;
+    padding: 6px !important;
+  }
+  .brand-header {
+    padding: 6px !important;
+  }
+  .brand-logo {
+    width: 48px !important;
+    height: 48px !important;
+  }
+  #loginCard {
+    padding: 12px !important;
+  }
+}
+
+@media (max-width: 600px) {
+  body {
+    padding: 8px !important;
+  }
+  .brand-header {
+    max-width: 100%;
+  }
+  #loginCard {
+    max-width: 100%;
+  }
+}
+</style>
+</head>
 <body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col justify-between items-center p-4">
 
   <!-- KruJe Time Alarm branded header -->
